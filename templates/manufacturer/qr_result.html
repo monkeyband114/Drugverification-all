@@ -1,4 +1,8 @@
-{% extends 'base.html' %}{% block title %}QR Code · {{ drug.BatchNumber }}{% endblock %}{% block content %}
-<div class="row justify-content-center"><div class="col-lg-7"><div class="card text-center"><div class="card-body p-md-5"><div class="result-icon result-authentic">✓</div><h1 class="h3 mt-3">Batch registered</h1><p class="text-secondary">{{ drug.DrugName }} · {{ drug.BatchNumber }}</p><img class="qr-image my-3" src="{{ url_for('static',filename='qrcodes/'+drug.BatchNumber+'.png') }}" alt="Verification QR code"><div><a class="btn btn-success" href="{{ url_for('manufacturer.download_qr',drug_id=drug.DrugID) }}">Download QR Code PNG</a> <a class="btn btn-outline-secondary" href="{{ url_for('manufacturer.dashboard') }}">Dashboard</a></div></div></div></div></div>
+{% extends 'base.html' %}{% block title %}QR Codes · {{ drug.BatchNumber }}{% endblock %}{% block content %}
+<div class="row justify-content-center"><div class="col-lg-10"><div class="card"><div class="card-body p-md-5">
+<div class="text-center"><div class="result-icon result-authentic">✓</div><h1 class="h3 mt-3">Batch registered</h1><p class="text-secondary">{{ drug.DrugName }} · {{ drug.BatchNumber }} · {{ units|length }} single-use QR code{{ 's' if units|length != 1 }}</p>
+<div class="mb-4"><a class="btn btn-success" href="{{ url_for('manufacturer.download_batch_qr',drug_id=drug.DrugID) }}">Download all QR codes (ZIP)</a> <a class="btn btn-outline-secondary" href="{{ url_for('manufacturer.dashboard') }}">Dashboard</a></div></div>
+<p class="text-secondary small">Print one code on each pack. A code is valid for a single verification — once a customer scans it, any further scan of the same code is reported as a suspected clone.</p>
+<div class="row g-3">{% for unit in units %}<div class="col-6 col-md-3 text-center"><div class="border rounded p-2 h-100"><img class="img-fluid" src="{{ url_for('static',filename='qrcodes/'+unit.qr_filename) }}" alt="QR code for unit {{ unit.SerialNumber }}"><div class="small fw-semibold mt-1">Unit {{ unit.SerialNumber }}</div><a class="btn btn-sm btn-outline-success mt-1" href="{{ url_for('manufacturer.download_unit_qr',unit_id=unit.UnitID) }}">PNG</a></div></div>{% endfor %}</div>
+</div></div></div></div>
 {% endblock %}
-

@@ -6,7 +6,7 @@ from functools import wraps
 from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, session, url_for
 from sqlalchemy import or_
 
-from models import DrugRecord, Manufacturer, VerificationLog, db
+from models import DrugRecord, DrugUnit, Manufacturer, VerificationLog, db
 
 
 admin_bp = Blueprint("admin", __name__)
@@ -55,7 +55,7 @@ def drug_query():
 @admin_required
 def dashboard():
     drugs = drug_query().all(); all_drugs = DrugRecord.query.all(); today = date.today(); soon = today + timedelta(days=90)
-    kpis = {"total": len(all_drugs), "authentic": sum(d.ExpiryDate >= today for d in all_drugs), "expiring": sum(today <= d.ExpiryDate <= soon for d in all_drugs), "expired": sum(d.ExpiryDate < today for d in all_drugs)}
+    kpis = {"total": len(all_drugs), "authentic": sum(d.ExpiryDate >= today for d in all_drugs), "expiring": sum(today <= d.ExpiryDate <= soon for d in all_drugs), "expired": sum(d.ExpiryDate < today for d in all_drugs), "flagged": DrugUnit.query.filter_by(IsFlagged=True).count()}
     return render_template("admin/dashboard.html", drugs=drugs, makers=Manufacturer.query.order_by(Manufacturer.CompanyName).all(), kpis=kpis, today=today, soon=soon)
 
 
@@ -92,8 +92,8 @@ def logs():
 @admin_bp.get("/logs.csv")
 @admin_required
 def logs_csv():
-    rows = [["Log ID", "Timestamp", "Queried Identifier", "Drug Name", "Result", "User Agent"]]
-    rows += [[x.LogID, x.Timestamp.isoformat(), x.QueriedIdentifier, x.drug.DrugName if x.drug else "", x.Result, x.UserAgent] for x in filtered_logs().all()]
+    rows = [["Log ID", "Timestamp", "Queried Identifier", "Drug Name", "Result", "IP Address", "Country", "User Agent"]]
+    rows += [[x.LogID, x.Timestamp.isoformat(), x.QueriedIdentifier, x.drug.DrugName if x.drug else "", x.Result, x.IPAddress or "", x.Country or "", x.UserAgent] for x in filtered_logs().all()]
     return csv_response(rows, "verification-log.csv")
 
 
